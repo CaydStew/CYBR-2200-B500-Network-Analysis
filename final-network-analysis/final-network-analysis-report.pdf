@@ -1,0 +1,196 @@
+CYBR-2200 Network Analysis
+Week 7 Final Project – Network Traffic Analysis Report
+1. Executive Summary
+This report analyzes network traffic captured in several packet capture (PCAP) files from the Week 7 workshop dataset. The objective of the analysis was to identify baseline network behavior, detect anomalies, and determine whether malicious activity occurred within the observed network environment.
+During the analysis, a large volume of TCP traffic was identified along with smaller amounts of UDP and ICMP traffic. Most traffic involved communication with common service ports such as HTTP (80), HTTPS (443), SMB (445), SSH (22), and Telnet (23). However, several patterns indicated suspicious behavior consistent with external web server scanning and reconnaissance activity. Multiple external IP addresses were observed attempting connections to numerous ports on a single host, suggesting automated scanning tools.
+This activity is significant because port scanning is commonly used by attackers to identify vulnerabilities before launching exploitation attempts. Based on the findings, the activity should be considered suspicious reconnaissance targeting a public-facing server, and additional monitoring and defensive measures are recommended.
+2. Network Environment Overview
+The packet capture files show a network environment containing both internal and external hosts. Internal hosts are identifiable through private IP address ranges such as 10.5.31.x, while external systems use public internet addresses.
+Examples of internal hosts observed include:
+10.5.31.182
+
+
+10.5.31.139
+
+
+10.5.31.5
+
+
+These internal systems communicate with several external hosts on the internet, including:
+64.44.101.193
+
+
+216.172.172.47
+
+
+179.158.105.44
+
+
+177.205.155.85
+
+
+In the web server scanning captures, traffic targets public-facing servers such as:
+188.165.143.159
+
+
+54.191.67.23
+
+
+The environment demonstrates typical enterprise network activity where internal systems communicate with internal services as well as internet resources. At the same time, publicly accessible servers are exposed to inbound traffic from multiple unknown internet hosts.
+3. Baseline Traffic Analysis
+Normal network behavior in the packet captures includes common protocols associated with standard business network operations.
+The most common protocols observed were:
+TCP – primary transport protocol
+
+
+UDP – used for DNS and other services
+
+
+ICMP – used for network diagnostics
+
+
+Typical communication patterns followed standard network behavior:
+Internal systems communicating with other internal hosts for authentication or directory services.
+
+
+Secure web traffic using HTTPS (port 443).
+
+
+Internal communications involving SMB (port 445) and Kerberos (port 88).
+
+
+Examples of normal communication observed include:
+Internal host 10.5.31.182 communicating with 10.5.31.5
+
+
+Secure HTTPS sessions between internal hosts and external servers
+
+
+DNS queries and responses resolving domain names
+
+
+These patterns represent expected enterprise network behavior and establish a baseline that allows anomalous traffic to be identified.
+4. Identified Anomalies or Malicious Activity
+Several patterns in the packet captures indicate activity that deviates from the baseline and may represent malicious reconnaissance.
+The most notable anomaly is large-scale port scanning activity directed at web servers. In the web server scanning captures, numerous external hosts attempted connections to a single destination server across multiple ports.
+One example involves the server:
+188.165.143.159
+Multiple external IP addresses attempted connections to this server, including:
+199.192.22.20
+
+
+89.248.165.85
+
+
+45.91.83.58
+
+
+185.222.57.168
+
+
+183.136.225.42
+
+
+These hosts generated repeated connection attempts to several ports.
+Ports targeted during scanning included:
+80 (HTTP)
+
+
+443 (HTTPS)
+
+
+23 (Telnet)
+
+
+22 (SSH)
+
+
+6379 (Redis)
+
+
+445 (SMB)
+
+
+The pattern of repeated short connections across multiple service ports strongly indicates automated vulnerability scanning or reconnaissance activity.
+A second scanning dataset shows similar behavior targeting:
+54.191.67.23
+Again, multiple external hosts initiated connections attempting to identify open services.
+5. Evidence and Indicators
+Several indicators of compromise or suspicious activity were identified in the captured traffic.
+Suspicious External IP Addresses
+Examples of scanning sources include:
+199.192.22.20
+
+
+89.248.165.85
+
+
+185.156.73.12
+
+
+69.57.241.201
+
+
+213.226.123.204
+
+
+These addresses initiated repeated connections toward web servers in the capture.
+Targeted Servers
+Primary servers receiving scan traffic:
+188.165.143.159
+
+
+54.191.67.23
+
+
+Both servers received connection attempts from numerous unrelated external hosts.
+Ports Targeted
+Common ports targeted during scanning included:
+Port
+Service
+80
+HTTP
+443
+HTTPS
+23
+Telnet
+22
+SSH
+445
+SMB
+3389
+Remote Desktop
+
+Scanning these ports indicates attempts to locate exposed services that may be vulnerable.
+Traffic Characteristics
+Indicators consistent with automated scanning include:
+Rapid connection attempts
+
+
+Numerous SYN packets
+
+
+Short-lived sessions
+
+
+Multiple source IPs probing the same destination host
+
+
+These behaviors strongly suggest the use of automated reconnaissance tools.
+6. Analyst Assessment and Recommendations
+Based on the observed traffic, the activity identified in the packet captures is best classified as suspicious reconnaissance activity targeting public-facing servers. While there is no direct evidence of successful exploitation, the scanning behavior represents a common early stage in cyber attacks.
+Organizations should treat such activity seriously because attackers often use reconnaissance to identify vulnerable services before launching more sophisticated attacks.
+Recommended actions include:
+1. Monitor and Block Malicious IPs
+Firewall rules should be reviewed to block or rate-limit repeated scanning activity from suspicious external hosts.
+2. Harden Public-Facing Servers
+Ensure all exposed services are necessary and properly secured. Unused services should be disabled.
+3. Patch Vulnerabilities
+Operating systems and applications running on public servers should be updated regularly to mitigate known vulnerabilities.
+4. Implement Intrusion Detection Systems
+Network monitoring tools such as IDS/IPS solutions should be used to detect and alert on scanning patterns.
+5. Analyze Server Logs
+Web server and authentication logs should be reviewed to determine whether scanning activity was followed by exploitation attempts.
+Additional data sources such as firewall logs, endpoint security logs, and extended network captures would provide greater visibility and allow analysts to determine whether this reconnaissance activity progressed to a more advanced stage of attack.
+
+
